@@ -1,0 +1,12 @@
+name: memory-kit-ask
+label: Ask memory
+kind: standalone
+version: 0.1.0
+description: >
+  For a zero-tool "ask memory" profile. Before each model call, searches the wiki, daily notes, long-term
+  memory (keyword search) and past Hermes conversations (funes, local, optional) for the user's question and
+  injects the passages into the turn, so the model can answer with sources. Code: ~/.hermes/memory-kit/ask.py.
+author: hermes-memory-kit
+provides_tools: []
+provides_hooks:
+  - pre_llm_call

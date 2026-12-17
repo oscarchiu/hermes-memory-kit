@@ -1,0 +1,11 @@
+{
+  "statuses": ["active", "running", "maintained", "planned", "paused", "blocked", "done", "reference"],
+  "active_statuses": ["active", "running", "maintained"],
+  "active_days": 30,
+  "other_days": 90,
+  "max_chars": 8000,
+  "due_words": ["due", "expires"],
+  "stale": [
+    ["~/old-backups/", "backups moved to the external disk", "moved|archived"]
+  ]
+}
