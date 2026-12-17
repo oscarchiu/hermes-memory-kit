@@ -93,10 +93,12 @@ Done. Next steps (nothing below has been run for you):
 2. Create the nightly curation job (pick your model, time zone and delivery target):
    hermes cron create "0 3 * * *" "Read memory-kit/curation-prompt.md in the workspace and do it." \\
      --name "Nightly memory curation" --script memory-curation.sh --workdir "$WS" \\
-     --timezone "Your/Zone" --deliver local
+     --model <your-strongest-model> --timezone "Your/Zone" --deliver local
+   --workdir must stay the same as MEMKIT_WORKSPACE in $ENV_FILE.
    Use your strongest model for this job (README: "Choosing the curation model").
 
-3. Check it: hermes cron run <id>, then read the newest file in ~/.hermes/cron/output/<id>/.
+3. Check it: find the id with \`hermes cron list\`, run \`hermes cron run <id>\`,
+   then read the newest file in ~/.hermes/cron/output/<id>/.
 
 Optional: semantic search over past chats with funes, and the ask-memory profile: see README.
 EOF

@@ -2,14 +2,16 @@
 
 [English](README.md)
 
-給 [Hermes Agent](https://hermes-agent.nousresearch.com/) 用的長期記憶系統。它讓記憶保持精簡、保持最新，每一條都查得到出處。全部在本機運作：不用 API 金鑰、不用雲端服務，也不綁特定廠商。唯一需要的模型，就是你的代理人本來在用的那個。
+給 [Hermes Agent](https://hermes-agent.nousresearch.com/) 用的長期記憶系統。它讓記憶保持精簡、保持最新，每一條都指得出出處。儲存和搜尋都在本機：不用另外的 API 金鑰、不用記憶服務，也不綁特定廠商。唯一需要的模型，是你在 Hermes 裡已經設定好的模型。
+
+**適合誰：** 每天用同一個 Hermes 代理人、一用就是好幾個月，希望它把專案、決定和偏好記對的人。它需要一點維護：代理人會寫 wiki，你每天早上看一份簡短報告。如果你想要裝完就不用管的記憶，這套不適合。
 
 它主要是一套規則，再加上大約 1,000 行腳本，讓規則能真的照著跑：
 
 1. **每件事只有一個家。** 專案、設定、決定的現況只寫在 wiki；常駐記憶只放一行指標；做事流程放 skill；當天發生的事寫在日記。
 2. **能查的就查，不信筆記。** 排程、git、設定、port 這類能直接檢查的，代理人先查實際狀態；跟 wiki 不一樣，就當場改 wiki。
-3. **每條記憶都附出處**：wiki 頁、skill、檔案，或「（使用者，日期）」。
-4. **原始對話永遠不丟。** 摘要漏掉的細節，到需要時再去原始紀錄裡查，所以精簡記憶不會失去任何東西。
+3. **每條記憶都附出處**：wiki 頁、skill、檔案，或「（使用者，日期）」。新條目由每晚整理把關；這是模型遵守的規則，不是資料庫強制的限制。
+4. **原始對話永遠不丟。** Hermes 把每則訊息存在 `~/.hermes/state.db`，摘要漏掉的細節，到需要時再去裡面查，所以精簡記憶不會失去任何東西，前提是這個檔案還在（記得備份，見[限制](#限制)）。
 5. **每晚自動整理**：讀當天日記、更新記憶和 wiki、精簡過長的條目，每晚都回報，沒事也講一聲。
 
 ## 整體架構
@@ -39,28 +41,45 @@ flowchart LR
 | `scripts/wiki-lint.py` | 不用模型的 wiki 檢查：檔頭、太久沒更新、斷掉的連結、快到期的日期 | Python 3.9+ |
 | `ask/` | 選用：「問記憶」profile，小模型零工具，根據你的筆記回答並附出處 | 任何相容 OpenAI 格式的端點（本機的也可以） |
 
+## 需要什麼
+
+- 有排程和 `memory` 工具的 Hermes Agent（在 Hermes 1.0.6 上開發和測試）。
+- macOS 或 Linux、`bash`、Python 3.9 以上。不用另外裝 Python 套件。
+- 每晚整理要在 Hermes 裡設定一個夠強的模型（見[整理要用什麼模型](#整理要用什麼模型)）。
+- 選用：語意搜尋要 [funes](https://github.com/huggingface/funes)；「問記憶」要一個相容 OpenAI 格式的端點（本機的也可以）。
+
 ## 安裝
 
 ```sh
-git clone <這個 repo> ~/src/hermes-memory-kit
+git clone https://github.com/oscarchiu/hermes-memory-kit.git ~/src/hermes-memory-kit
 cd ~/src/hermes-memory-kit
 ./install.sh --workspace ~/agent-workspace     # 加 --dry-run 先預覽；加 --with-ask 安裝問記憶
 ```
+
+工作資料夾就是放 `wiki/` 和 `memory/` 的地方，選定一次就好：同一個路徑也要填進下面排程的 `--workdir`，並且存在 `~/.hermes/memory-kit.env` 的 `MEMKIT_WORKSPACE`。兩邊不一樣的話，每晚整理會整理到錯的資料夾。
 
 安裝程式會建立 `~/.hermes/memory-kit.env`，安裝 skill 和前置腳本，並在工作資料夾建好 `wiki/`、`memory/`、`memory-kit/`。它不會覆蓋你已經有的 wiki、設定和整理規格，也不會改 Hermes 設定或建排程。最後會印出接下來要做的事：
 
 1. 在工作資料夾的規則檔（`.hermes.md` 或 `AGENTS.md`）加一行：
    `Memory: follow skill memory-kit. Write today's notes to memory/YYYY-MM-DD.md; current state lives in wiki/.`
-2. 建立每晚的排程：
+2. 建立每晚的排程。`--model` 填你 Hermes 設定裡的模型名稱，請用最強的那個（見[整理要用什麼模型](#整理要用什麼模型)）；`--workdir` 一定要是上面的工作資料夾。
    ```sh
    hermes cron create "0 3 * * *" "Read memory-kit/curation-prompt.md in the workspace and do it." \
      --name "Nightly memory curation" --script memory-curation.sh --workdir ~/agent-workspace \
-     --timezone "Asia/Taipei" --deliver local
+     --model <你最強的模型> --timezone "Asia/Taipei" --deliver local
    ```
-   這個排程請用你最強的模型（見[整理要用什麼模型](#整理要用什麼模型)）。
-3. 先手動跑一次（`hermes cron run <id>`），再到 `~/.hermes/cron/output/<id>/` 看報告。
+3. 用 `hermes cron list` 找到排程的 id，用 `hermes cron run <id>` 先手動跑一次，再到 `~/.hermes/cron/output/<id>/` 看最新的那份報告。還沒有日記的話，它只會說今晚不用整理。
 
 每次整理前都會先備份 `MEMORY.md`、`USER.md`（在 `~/.hermes/memory-kit/snapshots/`，保留最新 14 份）。要還原，複製回去就好。
+
+### 已經有一份很長的 MEMORY.md？
+
+安裝時不會搬移或改寫任何東西。從第一晚開始，每晚整理會一點一點把規則套到舊條目上（記憶超過目標時，每晚最多精簡 8 條）：先把細節搬到 wiki 頁，再把條目縮成一行指標。第一週請仔細看報告。
+
+### 升級和移除
+
+- **升級：** `git pull` 之後再跑一次 `./install.sh`。它會更新 skill 和腳本，保留你的設定、wiki 和整理規格。想要新的規則，就自己比對 `templates/curation-prompt.md` 和你那份。
+- **移除：** `hermes cron remove <id>`；刪掉 `~/.hermes/skills/memory-kit`、`~/.hermes/scripts/memory-curation.sh`、`~/.hermes/memory-kit.env` 和 `~/.hermes/memory-kit/`（備份）；再把規則檔裡那一行拿掉。你的 wiki、日記和 `MEMORY.md` 都會原封不動。
 
 ### 選用：用 funes 做語意搜尋
 
@@ -86,7 +105,13 @@ cd ~/src/hermes-memory-kit
    cp -R ask/plugin ~/.hermes/profiles/ask/plugins/memory-kit-ask
    hermes -p ask plugins enable memory-kit-ask
    ```
-   再把這個 profile 指向你的模型，並關掉它的工具和記憶（`hermes -p ask config set …`，見 Hermes 文件）。
+4. 關掉它的工具和記憶。零工具正是這個 profile 安全的原因，設完請確認有生效：
+   ```sh
+   hermes -p ask config set platform_toolsets.cli '[]'
+   hermes -p ask config set memory.memory_enabled false
+   hermes -p ask config set memory.user_profile_enabled false
+   ```
+   再把 profile 的模型指向你的端點（用 `config set` 設 `model.default`、`model.provider`、`model.base_url`）。如果你還從其他平台使用這個 profile，那個平台也要加一行同樣的 `platform_toolsets`。
 
 ## 整理要用什麼模型
 
@@ -98,6 +123,10 @@ cd ~/src/hermes-memory-kit
 - **長規格也要照做。** 舊條目要改，不是另外加一條；寫之前要先查實際狀態；使用者沒說過的偏好不能自己推測。
 - **上下文要夠大**，放得下規格、兩份記憶、當天的日記和它打開的 wiki 頁。忙的一天會到幾萬個 token。
 - **你的語言要寫得好。** 它寫的每一條，之後每一輪對話都會讀到。
+
+**用量：** 在我們的環境裡，一晚大約用掉 40 萬到 110 萬個快取輸入 token、5.5 萬到 9.5 萬個非快取輸入 token、5 千到 2.5 萬個輸出 token（2026 年 12 月，8 次）。我們用的是訂閱方案，所以給不出金額；請用你的供應商對快取和非快取輸入的價格自己換算。
+
+**隱私：** 這套 kit 把東西都存在你的硬碟、也在本機搜尋，但整理用的模型會讀你的日記、記憶和 wiki 頁。用雲端模型的話，這些文字會跟其他 Hermes 對話一樣送到模型供應商。不能接受就用本機模型。
 
 想試小模型或本機模型的話，第一週請仔細看報告；整理壞了，可以用 `~/.hermes/memory-kit/snapshots/` 的備份還原。白天的部分不需要強模型：`recall.py`、`wiki-lint.py`、funes 都不用模型，「問記憶」用本機約 30B 的模型就跑得很好。
 
@@ -111,13 +140,14 @@ cd ~/src/hermes-memory-kit
 
 - **……讓 Hermes 的記憶一直長大？** 它每輪都會載入，而且有字數上限。塞滿細節之後就放不下新東西，舊的細節還會被拿來用。
 - **……全部丟進向量資料庫？** 摘要會走樣，而且沒辦法在一個地方改正。wiki 可以改；需要證據時，原始對話也還留著原話。
-- **……用雲端記憶服務？** 有些搜尋一定要 OpenAI 金鑰，有些會把你的對話送上雲端。這套全部留在你的硬碟。
+- **……用雲端記憶服務？** 有些搜尋一定要 OpenAI 金鑰，有些會把你的對話存在它們的雲端。這套的儲存和索引都在你的硬碟，只有你選的模型會看到它要處理的文字。
 
 ## 限制
 
 - 目前只支援 Hermes。概念可以用在別的代理人上，但腳本是讀 Hermes 的 `state.db`、用它的排程。
 - 整理的品質看模型，而我們只在 Claude Opus 5.5 上跑過（見上面）。
 - wiki 要靠寫的人守規則。每晚對帳能抓到大部分遺漏，但不是全部。
+- 原始對話只跟 `~/.hermes/state.db` 一樣安全。請備份它（用 `sqlite3 state.db ".backup 'copy.db'"`，Hermes 執行中不要直接複製檔案），也不要清掉以後可能還想搜的舊對話。
 
 ## 致謝
 
