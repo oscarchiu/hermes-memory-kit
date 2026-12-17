@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Nightly wiki check, no model needed.
 
-Usage: python3 wiki-lint.py [--wiki PATH] [--all]
+Usage: python3 wiki-lint.py [PATH | --wiki PATH] [--all]
   Prints nothing when everything passes (--all prints a one-line OK). Always exits 0, so a nightly job
   can append the output to its report.
 
@@ -60,6 +60,9 @@ def kit_env():
 def wiki_dir(argv):
     if "--wiki" in argv:
         return os.path.abspath(argv[argv.index("--wiki") + 1])
+    paths = [a for a in argv if not a.startswith("-")]
+    if paths:  # `wiki-lint.py path/to/wiki` works too
+        return os.path.abspath(paths[0])
     ws = os.environ.get("MEMKIT_WORKSPACE") or kit_env().get("MEMKIT_WORKSPACE")
     return os.path.join(ws, "wiki") if ws else os.path.abspath("wiki")
 

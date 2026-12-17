@@ -90,7 +90,8 @@ Done. Next steps (nothing below has been run for you):
 1. Tell your agent about the kit: add this line to the workspace rules file ($WS/.hermes.md or AGENTS.md):
    "Memory: follow skill memory-kit. Write today's notes to memory/YYYY-MM-DD.md; current state lives in wiki/."
 
-2. Create the nightly curation job (pick your model, time zone and delivery target):
+2. Create the nightly curation job (pick your model, time zone and delivery target).
+   Installed into a non-default profile? Add -p <profile> to every hermes command below.
    hermes cron create "0 3 * * *" "Read memory-kit/curation-prompt.md in the workspace and do it." \\
      --name "Nightly memory curation" --script memory-curation.sh --workdir "$WS" \\
      --model <your-strongest-model> --timezone "Your/Zone" --deliver local

@@ -89,6 +89,10 @@ cd ~/src/hermes-memory-kit
    ```
 3. 用 `hermes cron list` 找到排程的 id，用 `hermes cron run <id>` 先手動跑一次，再到 `~/.hermes/cron/output/<id>/` 看最新的那份報告。還沒有日記的話，它只會說今晚不用整理。
 
+**用的不是預設 profile？** 就裝進那個 profile，之後每個指令也都指向它：`HERMES_HOME=~/.hermes/profiles/<名稱> ./install.sh …`，再用 `hermes -p <名稱> cron create …`（`cron list`、`cron run` 也要加 `-p <名稱>`）。不然排程會到錯的地方找腳本。
+
+想手動檢查 wiki：`python3 <工作資料夾>/memory-kit/wiki-lint.py --all`（不加 `--all` 時，全部通過就什麼都不印）。
+
 每次整理前都會先備份 `MEMORY.md`、`USER.md`（在 `~/.hermes/memory-kit/snapshots/`，保留最新 14 份）。要還原，複製回去就好。
 
 ### 已經有一份很長的 MEMORY.md？

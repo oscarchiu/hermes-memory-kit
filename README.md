@@ -107,6 +107,13 @@ prompt, and it doesn't touch Hermes config or create cron jobs. It prints the ne
 3. Find the job's id with `hermes cron list`, run it once with `hermes cron run <id>`, and read the report in
    the newest file of `~/.hermes/cron/output/<id>/`. With no daily notes yet it just says there was nothing to do.
 
+**Using a profile other than the default?** Install into that profile and point every command at it:
+`HERMES_HOME=~/.hermes/profiles/<name> ./install.sh …`, then `hermes -p <name> cron create …` (and
+`-p <name>` on `cron list` / `cron run`). Otherwise the job looks for the script in the wrong place.
+
+To check the wiki by hand: `python3 <workspace>/memory-kit/wiki-lint.py --all` (without `--all` it prints
+nothing when everything passes).
+
 Snapshots of `MEMORY.md` / `USER.md` are taken before every curation run
 (`~/.hermes/memory-kit/snapshots/`, newest 14 kept). Rolling back is a copy.
 
