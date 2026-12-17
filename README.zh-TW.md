@@ -50,6 +50,25 @@ flowchart LR
 
 ## 安裝
 
+### 交給你的代理人裝
+
+把下面這段貼給你的 Hermes 代理人。它會先問你三件事再安裝，需要你同意的步驟會留給你做。
+
+```text
+幫你自己安裝 hermes-memory-kit：https://github.com/oscarchiu/hermes-memory-kit
+clone 到 ~/src/hermes-memory-kit，先讀 README.zh-TW.md 和 install.sh，讀完再動手。
+安裝前先問我：
+  1. 你的工作資料夾在哪（放 wiki/ 和 memory/ 的地方；沒有的話建議一個）；
+  2. 每晚整理要用哪個模型、幾點跑、哪個時區；
+  3. 選用的部分要不要裝（funes 語意搜尋、「問記憶」profile）。
+接著先跑 ./install.sh --dry-run 給我看會做什麼，再正式跑。
+在你的工作資料夾規則檔加上 memory-kit 那一行。
+排程不要自己建：把完整的 `hermes cron create ...` 指令印出來，讓我自己跑。
+最後簡短列出：裝了什麼、我還要做什麼、怎麼確認它有在運作。
+```
+
+### 自己動手裝
+
 ```sh
 git clone https://github.com/oscarchiu/hermes-memory-kit.git ~/src/hermes-memory-kit
 cd ~/src/hermes-memory-kit

@@ -61,6 +61,26 @@ Lookup order for the agent: live state → memory → wiki and notes → raw log
 
 ## Install
 
+### Let your agent do it
+
+Paste this to your Hermes agent. It installs the kit, asks you three things first, and leaves the steps that
+need your approval to you.
+
+```text
+Install hermes-memory-kit for yourself: https://github.com/oscarchiu/hermes-memory-kit
+Clone it to ~/src/hermes-memory-kit and read README.md and install.sh before changing anything.
+Before installing, ask me:
+  1. which folder is your workspace (it will hold wiki/ and memory/; suggest one if you don't have one),
+  2. which model should run the nightly curation and at what time and time zone,
+  3. whether I want the optional parts (funes semantic search, the "ask memory" profile).
+Then run ./install.sh --dry-run, show me what it will do, and run it for real.
+Add the memory-kit line to your workspace rules file.
+Don't create the cron job yourself: print the exact `hermes cron create ...` command for me to run.
+Finish with a short list: what you installed, what I still need to do, how to check it works.
+```
+
+### By hand
+
 ```sh
 git clone https://github.com/oscarchiu/hermes-memory-kit.git ~/src/hermes-memory-kit
 cd ~/src/hermes-memory-kit
