@@ -57,7 +57,7 @@ cd ~/src/hermes-memory-kit
      --name "Nightly memory curation" --script memory-curation.sh --workdir ~/agent-workspace \
      --timezone "Asia/Taipei" --deliver local
    ```
-   這個排程請用你最強的模型。它改寫的是之後每一次對話都會讀的記憶，這裡最不能省。
+   這個排程請用你最強的模型（見[整理要用什麼模型](#整理要用什麼模型)）。
 3. 先手動跑一次（`hermes cron run <id>`），再到 `~/.hermes/cron/output/<id>/` 看報告。
 
 每次整理前都會先備份 `MEMORY.md`、`USER.md`（在 `~/.hermes/memory-kit/snapshots/`，保留最新 14 份）。要還原，複製回去就好。
@@ -88,6 +88,19 @@ cd ~/src/hermes-memory-kit
    ```
    再把這個 profile 指向你的模型，並關掉它的工具和記憶（`hermes -p ask config set …`，見 Hermes 文件）。
 
+## 整理要用什麼模型
+
+每晚整理改寫的，是之後每一次對話都會讀的記憶，所以這裡最不能省。凌晨三點寫錯一條，隔天一整天都會照著錯的做。
+
+**我們用的：** Claude Opus 5.5，2026 年 12 月起每晚跑，記憶大約 15,000 + 6,000 字元。比它小的模型我們沒有拿來跑過這個排程，所以給不出「最低要求」。不管換哪個模型，都需要：
+
+- **工具呼叫要穩。** 它要用 `memory` 工具、改 wiki 檔案、跑 shell 指令（搜尋、git、`hermes cron list`）。
+- **長規格也要照做。** 舊條目要改，不是另外加一條；寫之前要先查實際狀態；使用者沒說過的偏好不能自己推測。
+- **上下文要夠大**，放得下規格、兩份記憶、當天的日記和它打開的 wiki 頁。忙的一天會到幾萬個 token。
+- **你的語言要寫得好。** 它寫的每一條，之後每一輪對話都會讀到。
+
+想試小模型或本機模型的話，第一週請仔細看報告；整理壞了，可以用 `~/.hermes/memory-kit/snapshots/` 的備份還原。白天的部分不需要強模型：`recall.py`、`wiki-lint.py`、funes 都不用模型，「問記憶」用本機約 30B 的模型就跑得很好。
+
 ## 平常怎麼用
 
 - 代理人一邊工作一邊寫 `memory/YYYY-MM-DD.md`；狀態一變，就在同一輪改掉 wiki 對應頁。
@@ -103,7 +116,7 @@ cd ~/src/hermes-memory-kit
 ## 限制
 
 - 目前只支援 Hermes。概念可以用在別的代理人上，但腳本是讀 Hermes 的 `state.db`、用它的排程。
-- 整理的品質看模型。本機小模型也跑得動，但條目會寫得比較差。
+- 整理的品質看模型，而我們只在 Claude Opus 5.5 上跑過（見上面）。
 - wiki 要靠寫的人守規則。每晚對帳能抓到大部分遺漏，但不是全部。
 
 ## 致謝

@@ -94,7 +94,7 @@ Done. Next steps (nothing below has been run for you):
    hermes cron create "0 3 * * *" "Read memory-kit/curation-prompt.md in the workspace and do it." \\
      --name "Nightly memory curation" --script memory-curation.sh --workdir "$WS" \\
      --timezone "Your/Zone" --deliver local
-   Use your strongest model for this job: it rewrites the memory every session depends on.
+   Use your strongest model for this job (README: "Choosing the curation model").
 
 3. Check it: hermes cron run <id>, then read the newest file in ~/.hermes/cron/output/<id>/.
 

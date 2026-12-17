@@ -65,8 +65,7 @@ prompt, and it doesn't touch Hermes config or create cron jobs. It prints the ne
      --name "Nightly memory curation" --script memory-curation.sh --workdir ~/agent-workspace \
      --timezone "Your/Zone" --deliver local
    ```
-   Give this job your strongest model. It rewrites the memory every later session reads, so quality matters
-   more here than anywhere else.
+   Give this job your strongest model (see [Choosing the curation model](#choosing-the-curation-model)).
 3. Run it once (`hermes cron run <id>`) and read the report in `~/.hermes/cron/output/<id>/`.
 
 Snapshots of `MEMORY.md` / `USER.md` are taken before every curation run
@@ -106,6 +105,25 @@ so the model can't run anything, and instructions hidden in your notes have noth
    ```
    Point the profile at your model and turn its tools and memory off (see the Hermes docs for `hermes -p ask config set …`).
 
+## Choosing the curation model
+
+The nightly job rewrites the memory that every later session reads, so this is the one place not to save.
+A wrong entry made at 3 a.m. gets acted on all the next day.
+
+**What we use:** Claude Opus 5.5, every night since December 2026, on a memory of about 15,000 + 6,000 characters.
+We haven't tested smaller models on this job, so we can't name a minimum. Any model you try needs:
+
+- **Reliable tool calls.** It uses the `memory` tool, edits wiki files, and runs shell commands (search, git, `hermes cron list`).
+- **Careful instruction following over a long spec.** It must patch old entries instead of appending new ones,
+  check live state before writing, and leave out preferences the user never stated.
+- **Room in the context window** for the spec, both memory files, the day's notes and the wiki pages it opens.
+  That is tens of thousands of tokens on a busy day.
+- **Good writing in your language.** Every entry it writes is read on every turn.
+
+If you try a smaller or local model, read the reports closely for the first week. The snapshots in
+`~/.hermes/memory-kit/snapshots/` let you roll back a bad night. Daytime parts don't need a strong model:
+`recall.py`, `wiki-lint.py` and funes use none, and "ask memory" runs fine on a local ~30B model.
+
 ## Day-to-day
 
 - The agent writes `memory/YYYY-MM-DD.md` as it works and updates wiki pages in the same turn as a change.
@@ -126,7 +144,7 @@ so the model can't run anything, and instructions hidden in your notes have noth
 ## Limits
 
 - Hermes only for now. The ideas carry over to other agents; the scripts read Hermes's `state.db` and use its cron.
-- Curation quality depends on the model. A small local model runs it but writes worse entries.
+- Curation quality depends on the model, and we have only run it on Claude Opus 5.5 (see above).
 - The wiki needs a writer who follows the rules. The nightly reconciliation catches most misses, not all.
 
 ## Credits
